@@ -1,0 +1,959 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CoralClick — Save the Reef</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ocean-deep: #051622;
+        --ocean-mid: #0a2e44;
+        --ocean-teal: #0d7377;
+        --biolume: #14ffec;
+        --coral-warm: #ff6b6b;
+        --bleach: #ffe8c0;
+        --sand: #f5e6c8;
+        --text-primary: #e8f4f8;
+        --text-muted: #7ab3c9;
+        --glass: rgba(255, 255, 255, 0.05);
+        --glass-border: rgba(20, 255, 236, 0.15);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "DM Sans", sans-serif;
+        background: var(--ocean-deep);
+        color: var(--text-primary);
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      /* === ANIMATED OCEAN BACKGROUND === */
+      .ocean-bg {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        background:
+          radial-gradient(ellipse at 20% 50%, #0a3d62 0%, transparent 60%),
+          radial-gradient(ellipse at 80% 20%, #065535 0%, transparent 50%),
+          radial-gradient(ellipse at 60% 80%, #1a0a3e 0%, transparent 50%),
+          linear-gradient(180deg, #020d18 0%, #051622 100%);
+      }
+
+      .bubbles {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        overflow: hidden;
+      }
+
+      .bubble {
+        position: absolute;
+        bottom: -20px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle at 30% 30%,
+          rgba(20, 255, 236, 0.4),
+          rgba(20, 255, 236, 0.05)
+        );
+        border: 1px solid rgba(20, 255, 236, 0.2);
+        animation: rise linear infinite;
+      }
+
+      @keyframes rise {
+        0% {
+          transform: translateY(0) translateX(0) scale(1);
+          opacity: 0;
+        }
+        10% {
+          opacity: 1;
+        }
+        90% {
+          opacity: 0.4;
+        }
+        100% {
+          transform: translateY(-110vh) translateX(30px) scale(1.1);
+          opacity: 0;
+        }
+      }
+
+      /* Generate bubbles via nth-child offsets */
+      .bubble:nth-child(1) {
+        left: 10%;
+        width: 8px;
+        height: 8px;
+        animation-duration: 9s;
+        animation-delay: 0s;
+      }
+      .bubble:nth-child(2) {
+        left: 20%;
+        width: 5px;
+        height: 5px;
+        animation-duration: 12s;
+        animation-delay: 2s;
+      }
+      .bubble:nth-child(3) {
+        left: 35%;
+        width: 10px;
+        height: 10px;
+        animation-duration: 8s;
+        animation-delay: 1s;
+      }
+      .bubble:nth-child(4) {
+        left: 50%;
+        width: 6px;
+        height: 6px;
+        animation-duration: 14s;
+        animation-delay: 4s;
+      }
+      .bubble:nth-child(5) {
+        left: 65%;
+        width: 8px;
+        height: 8px;
+        animation-duration: 10s;
+        animation-delay: 0.5s;
+      }
+      .bubble:nth-child(6) {
+        left: 75%;
+        width: 12px;
+        height: 12px;
+        animation-duration: 11s;
+        animation-delay: 3s;
+      }
+      .bubble:nth-child(7) {
+        left: 85%;
+        width: 4px;
+        height: 4px;
+        animation-duration: 7s;
+        animation-delay: 1.5s;
+      }
+      .bubble:nth-child(8) {
+        left: 42%;
+        width: 7px;
+        height: 7px;
+        animation-duration: 13s;
+        animation-delay: 6s;
+      }
+
+      /* === LAYOUT === */
+      .container {
+        position: relative;
+        z-index: 1;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+      }
+
+      /* === GLASS CARD === */
+      .card {
+        background: var(--glass);
+        border: 1px solid var(--glass-border);
+        border-radius: 24px;
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+        padding: 3rem;
+        max-width: 720px;
+        width: 100%;
+        box-shadow:
+          0 0 80px rgba(20, 255, 236, 0.07),
+          0 32px 64px rgba(0, 0, 0, 0.5);
+        animation: fadeUp 0.8s ease both;
+      }
+
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(32px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* === WELCOME SCREEN === */
+      #welcomeScreen {
+        text-align: center;
+      }
+
+      .logo-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(20, 255, 236, 0.1);
+        border: 1px solid var(--glass-border);
+        border-radius: 50px;
+        padding: 0.4rem 1.2rem;
+        font-size: 0.75rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--biolume);
+        margin-bottom: 2rem;
+      }
+
+      .logo-badge::before {
+        content: "●";
+        font-size: 0.6rem;
+        animation: pulse 2s ease infinite;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.3;
+        }
+      }
+
+      h1.title {
+        font-family: "Playfair Display", serif;
+        font-size: clamp(3rem, 8vw, 5.5rem);
+        font-weight: 900;
+        line-height: 1;
+        letter-spacing: -0.02em;
+        background: linear-gradient(135deg, #fff 30%, var(--biolume) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 1rem;
+      }
+
+      .subtitle {
+        font-size: 1.1rem;
+        color: var(--text-muted);
+        font-weight: 300;
+        max-width: 420px;
+        margin: 0 auto 2.5rem;
+        line-height: 1.7;
+      }
+
+      .stats-row {
+        display: flex;
+        gap: 1.5rem;
+        justify-content: center;
+        margin-bottom: 3rem;
+      }
+
+      .stat-pill {
+        background: rgba(13, 115, 119, 0.2);
+        border: 1px solid rgba(13, 115, 119, 0.4);
+        border-radius: 12px;
+        padding: 0.75rem 1.25rem;
+        text-align: center;
+      }
+
+      .stat-pill .num {
+        display: block;
+        font-family: "Playfair Display", serif;
+        font-size: 1.5rem;
+        color: var(--biolume);
+      }
+
+      .stat-pill .lbl {
+        font-size: 0.72rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        background: linear-gradient(135deg, var(--ocean-teal), #0a4a4d);
+        border: 1px solid rgba(20, 255, 236, 0.3);
+        color: var(--biolume);
+        font-family: "DM Sans", sans-serif;
+        font-size: 1rem;
+        font-weight: 500;
+        letter-spacing: 0.05em;
+        padding: 1rem 2.5rem;
+        border-radius: 50px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .btn-primary::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          135deg,
+          rgba(20, 255, 236, 0.15),
+          transparent
+        );
+        opacity: 0;
+        transition: opacity 0.3s;
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 40px rgba(20, 255, 236, 0.25);
+      }
+      .btn-primary:hover::after {
+        opacity: 1;
+      }
+      .btn-primary:active {
+        transform: translateY(0);
+      }
+
+      .arrow {
+        font-size: 1.2rem;
+        transition: transform 0.3s;
+      }
+      .btn-primary:hover .arrow {
+        transform: translateX(4px);
+      }
+
+      /* === GAME SCREEN === */
+      #gameScreen {
+        display: none;
+      }
+
+      .game-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid var(--glass-border);
+      }
+
+      .game-title {
+        font-family: "Playfair Display", serif;
+        font-size: 1.4rem;
+        background: linear-gradient(135deg, #fff, var(--biolume));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .score-board {
+        display: flex;
+        gap: 1rem;
+      }
+
+      .score-chip {
+        background: rgba(20, 255, 236, 0.08);
+        border: 1px solid var(--glass-border);
+        border-radius: 10px;
+        padding: 0.4rem 1rem;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+      }
+
+      .score-chip span {
+        color: var(--biolume);
+        font-weight: 600;
+        font-size: 1rem;
+      }
+
+      /* Progress bar */
+      .progress-wrap {
+        margin-bottom: 1.5rem;
+      }
+
+      .progress-meta {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        margin-bottom: 0.4rem;
+      }
+
+      .progress-bar {
+        height: 4px;
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 4px;
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--ocean-teal), var(--biolume));
+        border-radius: 4px;
+        transition: width 0.5s ease;
+      }
+
+      /* Image frame */
+      .image-frame {
+        position: relative;
+        border-radius: 16px;
+        overflow: hidden;
+        margin-bottom: 1.5rem;
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid var(--glass-border);
+      }
+
+      .image-frame img {
+        width: 100%;
+        height: 320px;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.4s ease;
+      }
+
+      .image-frame:hover img {
+        transform: scale(1.02);
+      }
+
+      .ai-badge {
+        position: absolute;
+        bottom: 12px;
+        left: 12px;
+        background: rgba(5, 22, 34, 0.85);
+        border: 1px solid rgba(20, 255, 236, 0.3);
+        border-radius: 8px;
+        padding: 0.4rem 0.9rem;
+        font-size: 0.78rem;
+        color: var(--biolume);
+        backdrop-filter: blur(8px);
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+      }
+
+      .ai-badge::before {
+        content: "🤖";
+        font-size: 0.9rem;
+      }
+
+      /* Classification buttons */
+      .classify-label {
+        font-size: 0.78rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        text-align: center;
+        margin-bottom: 1rem;
+      }
+
+      .btn-group {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .btn-classify {
+        padding: 0.9rem;
+        border: 1px solid;
+        border-radius: 12px;
+        cursor: pointer;
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.9rem;
+        font-weight: 500;
+        transition: all 0.25s ease;
+        background: transparent;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.3rem;
+      }
+
+      .btn-classify .icon {
+        font-size: 1.4rem;
+      }
+
+      .btn-healthy {
+        border-color: rgba(40, 200, 120, 0.4);
+        color: #50e3a4;
+      }
+      .btn-bleached {
+        border-color: rgba(255, 200, 100, 0.4);
+        color: #ffd166;
+      }
+      .btn-dead {
+        border-color: rgba(255, 100, 100, 0.4);
+        color: #ff6b6b;
+      }
+
+      .btn-healthy:hover {
+        background: rgba(40, 200, 120, 0.12);
+        transform: translateY(-3px);
+        box-shadow: 0 8px 24px rgba(40, 200, 120, 0.2);
+      }
+      .btn-bleached:hover {
+        background: rgba(255, 200, 100, 0.12);
+        transform: translateY(-3px);
+        box-shadow: 0 8px 24px rgba(255, 200, 100, 0.2);
+      }
+      .btn-dead:hover {
+        background: rgba(255, 100, 100, 0.12);
+        transform: translateY(-3px);
+        box-shadow: 0 8px 24px rgba(255, 100, 100, 0.2);
+      }
+
+      /* Feedback toast */
+      .feedback-toast {
+        min-height: 2.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+        border-radius: 10px;
+        padding: 0.6rem 1rem;
+        transition: all 0.3s ease;
+        color: var(--biolume);
+        background: rgba(20, 255, 236, 0.06);
+        border: 1px solid transparent;
+      }
+
+      .feedback-toast.correct {
+        border-color: rgba(40, 200, 120, 0.3);
+        color: #50e3a4;
+        background: rgba(40, 200, 120, 0.08);
+      }
+      .feedback-toast.wrong {
+        border-color: rgba(255, 100, 100, 0.3);
+        color: #ff6b6b;
+        background: rgba(255, 100, 100, 0.08);
+      }
+
+      /* === FINAL SCREEN === */
+      #finalScreen {
+        display: none;
+        text-align: center;
+      }
+
+      .trophy {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        animation: bounce 1s ease infinite alternate;
+      }
+
+      @keyframes bounce {
+        from {
+          transform: translateY(0);
+        }
+        to {
+          transform: translateY(-12px);
+        }
+      }
+
+      .final-title {
+        font-family: "Playfair Display", serif;
+        font-size: 2.5rem;
+        font-weight: 900;
+        background: linear-gradient(135deg, #fff, var(--biolume));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 0.5rem;
+      }
+
+      .final-sub {
+        color: var(--text-muted);
+        margin-bottom: 2rem;
+      }
+
+      .final-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin-bottom: 2rem;
+      }
+
+      .final-stat {
+        background: rgba(13, 115, 119, 0.15);
+        border: 1px solid rgba(13, 115, 119, 0.3);
+        border-radius: 14px;
+        padding: 1.25rem 1rem;
+      }
+
+      .final-stat .big {
+        font-family: "Playfair Display", serif;
+        font-size: 2rem;
+        color: var(--biolume);
+        display: block;
+      }
+
+      .final-stat .sm {
+        font-size: 0.72rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+      }
+
+      .impact-msg {
+        background: rgba(20, 255, 236, 0.06);
+        border: 1px solid var(--glass-border);
+        border-radius: 12px;
+        padding: 1rem 1.5rem;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        line-height: 1.6;
+        margin-bottom: 2rem;
+      }
+
+      .btn-restart {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        background: transparent;
+        border: 1px solid var(--glass-border);
+        color: var(--text-muted);
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.9rem;
+        padding: 0.75rem 2rem;
+        border-radius: 50px;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      .btn-restart:hover {
+        border-color: var(--biolume);
+        color: var(--biolume);
+        background: rgba(20, 255, 236, 0.06);
+      }
+
+      /* Responsive */
+      @media (max-width: 520px) {
+        .card {
+          padding: 2rem 1.5rem;
+        }
+        .btn-group {
+          grid-template-columns: 1fr;
+        }
+        .final-stats {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .stats-row {
+          flex-direction: column;
+          align-items: center;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="ocean-bg"></div>
+    <div class="bubbles">
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+      <div class="bubble"></div>
+    </div>
+
+    <div class="container">
+      <!-- ===== WELCOME ===== -->
+      <div id="welcomeScreen" class="card">
+        <div class="logo-badge">Conservation AI Project</div>
+        <h1 class="title">CoralClick</h1>
+        <p class="subtitle">
+          Classify coral images, earn eco tokens, and help train AI to detect
+          reef bleaching worldwide.
+        </p>
+
+        <div class="stats-row">
+          <div class="stat-pill">
+            <span class="num">21</span>
+            <span class="lbl">Coral Samples</span>
+          </div>
+          <div class="stat-pill">
+            <span class="num">3</span>
+            <span class="lbl">Health States</span>
+          </div>
+          <div class="stat-pill">
+            <span class="num">🌍</span>
+            <span class="lbl">Real Impact</span>
+          </div>
+        </div>
+
+        <button class="btn-primary" onclick="startGame()">
+          Begin Mission <span class="arrow">→</span>
+        </button>
+      </div>
+
+      <!-- ===== GAME ===== -->
+      <div id="gameScreen" class="card">
+        <div class="game-header">
+          <div class="game-title">CoralClick</div>
+          <div class="score-board">
+            <div class="score-chip">Score <span id="scoreVal">0</span></div>
+            <div class="score-chip">🪙 <span id="tokenVal">0</span></div>
+          </div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span id="progressLabel">Image 1 / 21</span>
+            <span id="bestLabel">Best: 0</span>
+          </div>
+          <div class="progress-bar">
+            <div
+              class="progress-fill"
+              id="progressFill"
+              style="width: 0%"
+            ></div>
+          </div>
+        </div>
+
+        <div class="image-frame">
+          <img id="coralImage" src="" alt="Coral image" />
+          <div class="ai-badge" id="aiBadge">AI Suggestion: —</div>
+        </div>
+
+        <p class="classify-label">How would you classify this coral?</p>
+
+        <div class="btn-group">
+          <button class="btn-classify btn-healthy" onclick="answer('Healthy')">
+            <span class="icon">🟢</span> Healthy
+          </button>
+          <button
+            class="btn-classify btn-bleached"
+            onclick="answer('Bleached')"
+          >
+            <span class="icon">🟡</span> Bleached
+          </button>
+          <button class="btn-classify btn-dead" onclick="answer('Dead')">
+            <span class="icon">🔴</span> Dead
+          </button>
+        </div>
+
+        <div class="feedback-toast" id="feedbackToast"></div>
+
+        <!-- Final Screen (nested) -->
+        <div id="finalScreen">
+          <div class="trophy">🏆</div>
+          <div class="final-title">Mission Complete!</div>
+          <p class="final-sub">
+            Your data helps AI protect coral reefs globally.
+          </p>
+
+          <div class="final-stats">
+            <div class="final-stat">
+              <span class="big" id="finalScore">0</span>
+              <span class="sm">Final Score</span>
+            </div>
+            <div class="final-stat">
+              <span class="big" id="finalTokens">0</span>
+              <span class="sm">Eco Tokens</span>
+            </div>
+            <div class="final-stat">
+              <span class="big" id="finalBest">0</span>
+              <span class="sm">Best Score</span>
+            </div>
+          </div>
+
+          <div class="impact-msg" id="impactMsg"></div>
+
+          <button class="btn-restart" onclick="restartGame()">
+            🔄 Play Again
+          </button>
+        </div>
+      </div>
+    </div>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+    <script>
+      /* ===== FIREBASE INIT ===== */
+      const firebaseConfig = {
+        apiKey: "AIzaSyA_dco4vyQTTpShP4_w26wfN6vtyc7kEME",
+        authDomain: "coralclick-1fc70.firebaseapp.com",
+        databaseURL: "https://coralclick-1fc70-default-rtdb.firebaseio.com",
+        projectId: "coralclick-1fc70",
+        storageBucket: "coralclick-1fc70.appspot.com",
+        messagingSenderId: "29349106329",
+        appId: "1:29349106329:web:82ced7a4d9188416445e08",
+      };
+
+      firebase.initializeApp(firebaseConfig);
+      const db = firebase.database();
+      console.log("✅ Firebase initialized");
+
+      /* ===== DATA ===== */
+      const images = [
+        "images/healthy1.jpg",
+        "images/healthy2.jpg",
+        "images/healthy3.jpg",
+        "images/healthy4.jpg",
+        "images/healthy5.jpg",
+        "images/healthy6.jpg",
+        "images/healthy7.jpg",
+        "images/bleached1.jpg",
+        "images/bleached2.jpg",
+        "images/bleached3.jpg",
+        "images/bleached4.jpg",
+        "images/bleached5.jpg",
+        "images/bleached6.jpg",
+        "images/bleached7.jpg",
+        "images/dead1.jpg",
+        "images/dead2.jpg",
+        "images/dead3.jpg",
+        "images/dead4.jpg",
+        "images/dead5.jpg",
+        "images/dead6.jpg",
+        "images/dead7.jpg",
+      ];
+
+      const aiPredictions = {
+        "healthy1.jpg": "Healthy",
+        "healthy2.jpg": "Healthy",
+        "bleached1.jpg": "Bleached",
+        "bleached2.jpg": "Bleached",
+        "dead1.jpg": "Dead",
+        "dead2.jpg": "Dead",
+      };
+
+      function shuffleArray(a) {
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+      }
+      shuffleArray(images);
+
+      let index = 0,
+        score = 0,
+        tokens = 0;
+      let best = parseInt(localStorage.getItem("coralBest") || "0");
+
+      /* ===== INIT ===== */
+      function startGame() {
+        document.getElementById("welcomeScreen").style.display = "none";
+        document.getElementById("gameScreen").style.display = "block";
+        document.getElementById("bestLabel").innerText = "Best: " + best;
+        loadImage();
+      }
+
+      function loadImage() {
+        document.getElementById("coralImage").src = images[index];
+        updateAI();
+        updateProgress();
+      }
+
+      function updateAI() {
+        const name = images[index].split("/")[1];
+        const ai = aiPredictions[name] || "Analyzing…";
+        document.getElementById("aiBadge").innerText =
+          "🤖 AI Suggestion: " + ai;
+      }
+
+      function updateProgress() {
+        const total = images.length;
+        const pct = Math.round((index / total) * 100);
+        document.getElementById("progressLabel").innerText =
+          `Image ${index + 1} / ${total}`;
+        document.getElementById("progressFill").style.width = pct + "%";
+      }
+
+      /* ===== GAMEPLAY ===== */
+      function answer(userChoice) {
+        console.log("👉 Answer clicked:", userChoice);
+
+        const img = images[index];
+        const correct = img.includes(userChoice.toLowerCase());
+        const name = img.split("/")[1];
+        const ai = aiPredictions[name];
+        const toast = document.getElementById("feedbackToast");
+
+        let msg = "";
+
+        if (correct) {
+          score += 10;
+          msg += "✔ Correct! ";
+          toast.className = "feedback-toast correct";
+        } else {
+          toast.className = "feedback-toast wrong";
+          msg += "✘ Incorrect. ";
+        }
+
+        if (ai && ai === userChoice) {
+          score += 5;
+          msg += "🤖 AI Agreed +5!";
+        }
+        tokens += 5;
+        toast.innerText = msg;
+
+        document.getElementById("scoreVal").innerText = score;
+        document.getElementById("tokenVal").innerText = tokens;
+
+        /* ⭐ SAVE EACH ANSWER TO FIREBASE */
+        db.ref("responses")
+          .push({
+            image: name,
+            userAnswer: userChoice,
+            aiSuggestion: ai || null,
+            correct: correct,
+            score: score,
+            time: new Date().toISOString(),
+          })
+          .then(() => console.log("✅ Response saved"))
+          .catch((err) => console.error("❌ Firebase write error:", err));
+
+        index++;
+
+        if (index < images.length) {
+          setTimeout(() => {
+            loadImage();
+            toast.className = "feedback-toast";
+            toast.innerText = "";
+          }, 900);
+        } else {
+          setTimeout(showFinal, 900);
+        }
+      }
+
+      function showFinal() {
+        document
+          .getElementById("coralImage")
+          .closest(".image-frame").style.display = "none";
+        document.querySelector(".classify-label").style.display = "none";
+        document.querySelector(".btn-group").style.display = "none";
+        document.getElementById("feedbackToast").style.display = "none";
+        document.getElementById("progressFill").style.width = "100%";
+
+        if (score > best) {
+          best = score;
+          localStorage.setItem("coralBest", best);
+        }
+
+        document.getElementById("finalScore").innerText = score;
+        document.getElementById("finalTokens").innerText = tokens;
+        document.getElementById("finalBest").innerText = best;
+        document.getElementById("impactMsg").innerText =
+          `🌊 You classified all ${images.length} coral samples.`;
+
+        document.getElementById("finalScreen").style.display = "block";
+
+        /* ⭐ SAVE FINAL SCORE */
+        db.ref("scores")
+          .push({
+            score: score,
+            tokens: tokens,
+            totalImages: images.length,
+            time: new Date().toISOString(),
+          })
+          .then(() => console.log("✅ Final score saved"))
+          .catch((err) => console.error("❌ Final save error:", err));
+      }
+
+      function restartGame() {
+        location.reload();
+      }
+    </script>
+  </body>
+</html>
